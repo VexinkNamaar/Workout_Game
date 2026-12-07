@@ -59,7 +59,6 @@ def choose_character_class(name):
             choice = int(input("Enter your choice: "))
         except ValueError:
             choice = None
-            print("Invalid input. Please enter a number between 1 and 5.")
         if choice in (1, 2, 3, 4, 5):
             return character_create(choice, name)
         else:
@@ -69,7 +68,7 @@ def choose_character_class(name):
 def main():
 
     print("Welcome to the Workout Game!")
-    name = input("Please enter your name: ").capitalize().strip()
+    name = input("Please enter your name: ").strip().capitalize()
     loaded_character = load_character(name)
 
     if loaded_character is None:
@@ -79,16 +78,17 @@ def main():
         print(f"You have chosen the {c.__class__.__name__} class. Here are your starting stats:")
         c.print_stats()
     else:
-        print(f"Welcome back, {name}! Here are your current stats:")
         class_name = loaded_character["class"]
         if class_name in CLASSES:
             c = CLASSES[class_name](name)
             c.from_dict(loaded_character)
+            print(f"Welcome back, {c.name}! Here are your current stats:")
         else:
             print("Unknown class. Starting a new character.")
-            choose_character_class(name)
+            c =choose_character_class(name)
+            
         c.print_stats()
-# Loop to create a new character if one doesn't exist
+
     save_character(c.to_dict())
 
     sys.exit() 

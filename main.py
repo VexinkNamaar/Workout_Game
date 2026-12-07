@@ -1,3 +1,4 @@
+from Resources.constants import SAVE_FILE
 from Classes.rogue import Rogue
 from Classes.mage import Mage
 from Classes.cleric import Cleric  
@@ -6,8 +7,7 @@ import os
 import sys
 import json
 import time
-
-SAVE_FILE = "characters.json"
+CLASSES = {"Rogue": Rogue, "Mage": Mage, "Cleric": Cleric, "Paladin": Paladin}
 
 def load_all():
     if not os.path.exists(SAVE_FILE):
@@ -62,6 +62,8 @@ def choose_character_class(name):
             print("Invalid input. Please enter a number between 1 and 5.")
         if choice in (1, 2, 3, 4, 5):
             return character_create(choice, name)
+        else:
+            print("Invalid choice. Please enter a number between 1 and 5.")
         time.sleep(1.5)
 
 def main():
@@ -78,19 +80,13 @@ def main():
         c.print_stats()
     else:
         print(f"Welcome back, {name}! Here are your current stats:")
-        match loaded_character["class"]:
-            case "Rogue":
-                choice = 1
-            case "Mage":
-                choice = 2
-            case "Cleric":
-                choice = 3
-            case "Paladin":
-                choice = 4
-            case _:
-                print("Unknown class. Starting a new character.")
-                choose_character_class(name)
-        c = character_create(choice, name)
+        class_name = loaded_character["class"]
+        if class_name in CLASSES:
+            c = CLASSES[class_name](name)
+            c.from_dict(loaded_character)
+        else:
+            print("Unknown class. Starting a new character.")
+            choose_character_class(name)
         c.print_stats()
 # Loop to create a new character if one doesn't exist
     save_character(c.to_dict())

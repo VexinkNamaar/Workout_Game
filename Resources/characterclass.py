@@ -1,4 +1,5 @@
 import random
+from Resources.xp_calc import total_xp_for_next_level,xp_to_next_level
 from Resources.constants import MAX_LEVEL
 
 
@@ -15,12 +16,13 @@ class CharacterClass():
 
     def level_up(self):
         if self.level < MAX_LEVEL:
+            self.current_xp -= xp_to_next_level(self.level)  
             self.level += 1
             self.health += random.randint(5,10)
             self.attack += random.randint(1,3)
             self.defense += random.randint(1,3)
             self.speed += random.randint(1,2)
-            self.current_xp = 0
+            self.current_xp -= xp_to_next_level(self.level)  
 
     def print_stats(self):
         print("===============================")

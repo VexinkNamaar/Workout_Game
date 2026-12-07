@@ -22,7 +22,7 @@ def save_character(character):
         json.dump(data, f, indent=4)
 
 def load_character(name):
-    return load_all().get(name)   # None if not found
+    return load_all().get(name.lower())   # None if not found
 
 def clear_screen():
     # Clear the console screen based on the operating system
@@ -31,15 +31,51 @@ def clear_screen():
     else:  # For macOS and Linux
         os.system('clear')
 
+def character_create():
+    try:
+        clear_screen()        
+        print("To begin, please choose a character class:")
+        print("1. Rogue")
+        print("2. Mage")
+        print("3. Cleric")
+        print("4. Paladin")
+        print("5. Exit")
+        choice = int(input("Enter your choice: "))
+    except ValueError:
+        print("Invalid input. Please enter a number between 1 and 5.")
+        character_create()  # Call the function again to prompt for input
+    return choice
+
+
 def main():
 
     print("Welcome to the Workout Game!")
     name = input("Please enter your name: ")
-    loaded_character = load_character(name)
+    loaded_character = load_character(name.lower())
 
     if loaded_character is None:
         print("New character! Creating...")
         time.sleep(1.5)
+        choice = character_create()
+        while choice not in [1, 2, 3, 4, 5]:
+            print("Invalid choice. Please select a valid option.")
+            time.sleep(1.5)
+        choice = character_create()
+        match choice:
+            case 1:
+                c = Rogue(name)
+            case 2:
+                c = Mage(name)
+            case 3:
+                c = Cleric(name)
+            case 4:
+                c = Paladin(name)        
+            case 5:
+                print("Thanks for playing!")
+                sys.exit()
+        print(f"You have chosen the {c.__class__.__name__} class. Here are your starting stats:")
+        c.print_stats()
+
     else:
         print(f"Welcome back, {name}! Here are your current stats:")
         match loaded_character["class"]:
@@ -54,37 +90,9 @@ def main():
         c.from_dict(loaded_character)
         c.print_stats()
 # Loop to create a new character if one doesn't exist
-    while loaded_character is None:
-        clear_screen()        
-        print("To begin, please choose a character class:")
-        print("1. Rogue")
-        print("2. Mage")
-        print("3. Cleric")
-        print("4. Paladin")
-        print("5. Exit")
-        choice = int(input("Enter your choice: "))
+    save_character(c.to_dict())
 
-        match choice:
-            case 1:
-                c = Rogue(name)
-            case 2:
-                c = Mage(name)
-            case 3:
-                c = Cleric(name)
-            case 4:
-                c = Paladin(name)        
-            case 5:
-                print("Thanks for playing!")
-                break
-            case _:
-                print("Invalid choice. Please try again.")
-                continue
-        clear_screen()
-        print(f"You have chosen the {c.__class__.__name__} class. Here are your starting stats:")
-        c.print_stats()
-        save_character(c.to_dict())
-
-        sys.exit() 
+    sys.exit() 
 
 if __name__ == "__main__":
     main()
